@@ -820,6 +820,24 @@
   ],
   "LOG_AKTIVITAS": [
     {
+      "log_id": "LOG-A5249B1568",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "LOGOUT",
+      "tabel": "USERS",
+      "record_id": "USR-FE85F2F412",
+      "waktu": "2026-12-01 09:11:45",
+      "keterangan": "Pengguna keluar dari sesi"
+    },
+    {
+      "log_id": "LOG-D97254E3F2",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "LOGIN",
+      "tabel": "USERS",
+      "record_id": "USR-FE85F2F412",
+      "waktu": "2026-12-01 09:11:35",
+      "keterangan": "Login berhasil sebagai ADMIN"
+    },
+    {
       "log_id": "LOG-829D08CBD1",
       "user_id": "USR-FE85F2F412",
       "aktivitas": "LOGOUT",

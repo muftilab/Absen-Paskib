@@ -11,6 +11,7 @@ import type {
   PembinaRecord,
   SesiAbsensiRecord,
   SiswaRecord,
+  StrukturOrganisasiRecord,
   StudentSummaryRow,
   UserRecord,
 } from '../src/types';
@@ -24,6 +25,7 @@ import {
 
 export interface DatabaseSchema {
   initialized: boolean;
+  strukturInitialized: boolean;
   settings: AppSettings;
   USERS: UserRecord[];
   SISWA: SiswaRecord[];
@@ -32,6 +34,7 @@ export interface DatabaseSchema {
   JADWAL: JadwalRecord[];
   SESI_ABSENSI: SesiAbsensiRecord[];
   ABSENSI: AbsensiRecord[];
+  STRUKTUR_ORGANISASI: StrukturOrganisasiRecord[];
   LOG_AKTIVITAS: LogAktivitasRecord[];
 }
 
@@ -54,6 +57,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 function createEmptyDb(): DatabaseSchema {
   return {
     initialized: false,
+    strukturInitialized: false,
     settings: { ...DEFAULT_SETTINGS },
     USERS: [],
     SISWA: [],
@@ -62,6 +66,7 @@ function createEmptyDb(): DatabaseSchema {
     JADWAL: [],
     SESI_ABSENSI: [],
     ABSENSI: [],
+    STRUKTUR_ORGANISASI: [],
     LOG_AKTIVITAS: [],
   };
 }
@@ -96,6 +101,7 @@ export function readDb(): DatabaseSchema {
     const parsed = JSON.parse(raw) as Partial<DatabaseSchema>;
     return {
       initialized: Boolean(parsed.initialized),
+      strukturInitialized: Boolean(parsed.strukturInitialized),
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
       USERS: Array.isArray(parsed.USERS) ? parsed.USERS : [],
       SISWA: Array.isArray(parsed.SISWA) ? parsed.SISWA : [],
@@ -104,6 +110,9 @@ export function readDb(): DatabaseSchema {
       JADWAL: Array.isArray(parsed.JADWAL) ? parsed.JADWAL : [],
       SESI_ABSENSI: Array.isArray(parsed.SESI_ABSENSI) ? parsed.SESI_ABSENSI : [],
       ABSENSI: Array.isArray(parsed.ABSENSI) ? parsed.ABSENSI : [],
+      STRUKTUR_ORGANISASI: Array.isArray(parsed.STRUKTUR_ORGANISASI)
+        ? parsed.STRUKTUR_ORGANISASI
+        : [],
       LOG_AKTIVITAS: Array.isArray(parsed.LOG_AKTIVITAS) ? parsed.LOG_AKTIVITAS : [],
     };
   } catch {
@@ -439,13 +448,126 @@ export function seedSampleSchoolData(
     keterangan: 'Sesi Latihan Aktif Hari Ini',
   });
 
+  ensureDefaultStruktur(db, true);
+
   appendAuditLog(db, {
     user_id: actorUserId,
     aktivitas: 'SEED_DATA',
     tabel: 'ALL',
     record_id: 'DATABASE_EKS_ABSEN',
-    keterangan: 'Inisialisasi data contoh SMP (2 pembina, 10 siswa, 2 jadwal, 5 sesi absensi)',
+    keterangan: 'Inisialisasi data contoh SMP (2 pembina, 10 siswa, 2 jadwal, 5 sesi absensi, struktur organisasi)',
   });
+}
+
+export function ensureDefaultStruktur(db: DatabaseSchema, forceRestoreMissing = false): number {
+  if (!forceRestoreMissing && db.strukturInitialized) {
+    return 0;
+  }
+
+  const now = getJakartaDateTime();
+  const periode = db.settings.tahun_ajaran || '2026/2027';
+  const pembina1 = db.PEMBINA.find((p) => p.status === 'AKTIF') || db.PEMBINA[0];
+  const pembina2 = db.PEMBINA.filter((p) => p.status === 'AKTIF')[1] || db.PEMBINA[1];
+  const activeSiswa = db.SISWA.filter((s) => s.status === 'AKTIF');
+
+  const defaults: Array<{
+    jabatan: string;
+    kategori: StrukturOrganisasiRecord['kategori'];
+    urutan: number;
+    nama_pemegang: string;
+    ref_role: StrukturOrganisasiRecord['ref_role'];
+    ref_id: string;
+    kontak: string;
+    keterangan: string;
+  }> = [
+    {
+      jabatan: 'Pembina',
+      kategori: 'PEMBINA_PELATIH',
+      urutan: 1,
+      nama_pemegang: pembina1 ? pembina1.nama : 'Belum Ditentukan',
+      ref_role: pembina1 ? 'PEMBINA' : 'EKSTERNAL',
+      ref_id: pembina1 ? pembina1.pembina_id : '',
+      kontak: pembina1?.no_hp || '',
+      keterangan: 'Penanggung jawab dan pembimbing utama kegiatan ekstrakurikuler',
+    },
+    {
+      jabatan: 'Pelatih',
+      kategori: 'PEMBINA_PELATIH',
+      urutan: 2,
+      nama_pemegang: pembina2 ? pembina2.nama : 'Belum Ditentukan',
+      ref_role: pembina2 ? 'PEMBINA' : 'EKSTERNAL',
+      ref_id: pembina2 ? pembina2.pembina_id : '',
+      kontak: pembina2?.no_hp || '',
+      keterangan: 'Pelatih teknis PBB, tata upacara, dan kedisiplinan pasukan',
+    },
+    {
+      jabatan: 'Ketua',
+      kategori: 'INTI',
+      urutan: 3,
+      nama_pemegang: activeSiswa[8]?.nama || activeSiswa[0]?.nama || 'Belum Ditentukan',
+      ref_role: activeSiswa[8] || activeSiswa[0] ? 'SISWA' : 'EKSTERNAL',
+      ref_id: (activeSiswa[8] || activeSiswa[0])?.siswa_id || '',
+      kontak: '',
+      keterangan: 'Pemimpin umum organisasi dan komando anggota',
+    },
+    {
+      jabatan: 'Wakil Ketua',
+      kategori: 'INTI',
+      urutan: 4,
+      nama_pemegang: activeSiswa[9]?.nama || activeSiswa[1]?.nama || 'Belum Ditentukan',
+      ref_role: activeSiswa[9] || activeSiswa[1] ? 'SISWA' : 'EKSTERNAL',
+      ref_id: (activeSiswa[9] || activeSiswa[1])?.siswa_id || '',
+      kontak: '',
+      keterangan: 'Pendamping ketua dan koordinator operasional latihan',
+    },
+    {
+      jabatan: 'Sekretaris',
+      kategori: 'INTI',
+      urutan: 5,
+      nama_pemegang: activeSiswa[5]?.nama || activeSiswa[2]?.nama || 'Belum Ditentukan',
+      ref_role: activeSiswa[5] || activeSiswa[2] ? 'SISWA' : 'EKSTERNAL',
+      ref_id: (activeSiswa[5] || activeSiswa[2])?.siswa_id || '',
+      kontak: '',
+      keterangan: 'Administrasi persuratan, notulensi rapat, dan arsip absensi',
+    },
+    {
+      jabatan: 'Bendahara',
+      kategori: 'INTI',
+      urutan: 6,
+      nama_pemegang: activeSiswa[7]?.nama || activeSiswa[3]?.nama || 'Belum Ditentukan',
+      ref_role: activeSiswa[7] || activeSiswa[3] ? 'SISWA' : 'EKSTERNAL',
+      ref_id: (activeSiswa[7] || activeSiswa[3])?.siswa_id || '',
+      kontak: '',
+      keterangan: 'Pengelolaan kas, iuran, dan pelaporan keuangan organisasi',
+    },
+  ];
+
+  let added = 0;
+  for (const item of defaults) {
+    const exists = db.STRUKTUR_ORGANISASI.some(
+      (s) => s.jabatan.trim().toLowerCase() === item.jabatan.toLowerCase()
+    );
+    if (!exists) {
+      db.STRUKTUR_ORGANISASI.push({
+        struktur_id: generateUniqueId('STR'),
+        jabatan: item.jabatan,
+        kategori: item.kategori,
+        nama_pemegang: item.nama_pemegang,
+        ref_role: item.ref_role,
+        ref_id: item.ref_id,
+        kontak: item.kontak,
+        periode,
+        urutan: item.urutan,
+        keterangan: item.keterangan,
+        status: 'AKTIF',
+        updated_at: now,
+      });
+      added++;
+    }
+  }
+
+  db.strukturInitialized = true;
+  return added;
 }
 
 function getRelativeJakartaDate(offsetDays: number): string {

@@ -13,6 +13,7 @@ var SHEET_HEADERS = {
   JADWAL: ['jadwal_id', 'hari', 'jam_mulai', 'jam_selesai', 'lokasi', 'keterangan', 'status'],
   SESI_ABSENSI: ['sesi_id', 'tanggal', 'jadwal_id', 'pembina_id', 'waktu_buka', 'waktu_tutup', 'status', 'keterangan'],
   ABSENSI: ['absensi_id', 'sesi_id', 'siswa_id', 'tanggal', 'waktu', 'status', 'metode', 'keterangan', 'dicatat_oleh', 'updated_at'],
+  STRUKTUR_ORGANISASI: ['struktur_id', 'jabatan', 'kategori', 'nama_pemegang', 'ref_role', 'ref_id', 'kontak', 'periode', 'urutan', 'keterangan', 'status', 'updated_at'],
   LOG_AKTIVITAS: ['log_id', 'user_id', 'aktivitas', 'tabel', 'record_id', 'waktu', 'keterangan'],
 };
 
@@ -145,6 +146,18 @@ function doPost(e) {
         break;
       case 'exportReport':
         result = exportReport(token, params);
+        break;
+      case 'getStrukturOrganisasi':
+        result = getStrukturOrganisasi(token);
+        break;
+      case 'saveStrukturOrganisasi':
+        result = saveStrukturOrganisasi(token, params);
+        break;
+      case 'deleteStrukturOrganisasi':
+        result = deleteStrukturOrganisasi(token, params.struktur_id);
+        break;
+      case 'getPrintableBarcodeCards':
+        result = getPrintableBarcodeCards(token);
         break;
       case 'getActivityLogs':
         result = getActivityLogs(token, params);

@@ -4,7 +4,9 @@ import {
   CheckSquare,
   ClipboardList,
   GraduationCap,
+  Network,
   Play,
+  Printer,
   QrCode,
   ScanBarcode,
 } from 'lucide-react';
@@ -110,6 +112,22 @@ export function PembinaDashboard({
           >
             <ScanBarcode className="w-4 h-4 text-emerald-700" />
             Scan Barcode Paskib
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('cetak-barcode')}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition-colors whitespace-nowrap"
+          >
+            <Printer className="w-4 h-4" />
+            Cetak Barcode
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('struktur-organisasi')}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-medium transition-colors whitespace-nowrap"
+          >
+            <Network className="w-4 h-4" />
+            Struktur
           </button>
         </div>
       </div>

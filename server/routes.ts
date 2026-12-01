@@ -4,8 +4,12 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import type {
   AbsensiRecord,
   AttendanceCode,
+  OrgCategory,
+  PrintableBarcodeCard,
   SafeUser,
   SesiAbsensiRecord,
+  StrukturCandidate,
+  StrukturOrganisasiRecord,
   UserRole,
 } from '../src/types';
 import {
@@ -13,6 +17,7 @@ import {
   computeAttendanceStats,
   computeMonthlyTrend,
   computeStudentSummaries,
+  ensureDefaultStruktur,
   readDb,
   seedSampleSchoolData,
   withLock,
@@ -55,6 +60,7 @@ const GAS_FILES_ALLOWLIST = [
   'Jadwal.gs',
   'Sesi.gs',
   'Absensi.gs',
+  'Struktur.gs',
   'Laporan.gs',
   'Audit.gs',
   'Panduan_Deployment.md',
@@ -1323,7 +1329,12 @@ export function createApiRouter(): express.Router {
             s.nis.toUpperCase() === upper ||
             s.nis.toUpperCase() === extractedNis.toUpperCase()
         );
-        if (!student) throw new Error('INVALID_BARCODE');
+        if (!student) {
+          if (upper.startsWith('PASKIB-ADM-') || upper.startsWith('PASKIB-PMB-')) {
+            throw new Error('NON_STUDENT_BARCODE');
+          }
+          throw new Error('INVALID_BARCODE');
+        }
         if (student.status !== 'AKTIF') throw new Error(`STUDENT_INACTIVE:${student.nama}`);
 
         const already = db.ABSENSI.find(
@@ -1377,6 +1388,12 @@ export function createApiRouter(): express.Router {
       }
       if (msg === 'SESSION_CLOSED') {
         res.status(400).json({ error: 'Pemindaian ditolak: Sesi sudah ditutup atau belum dibuka.' });
+        return;
+      }
+      if (msg === 'NON_STUDENT_BARCODE') {
+        res.status(400).json({
+          error: 'Kartu ini adalah barcode identitas Admin/Pembina. Pemindaian kehadiran sesi hanya untuk anggota siswa.',
+        });
         return;
       }
       if (msg === 'INVALID_BARCODE') {
@@ -1610,6 +1627,318 @@ export function createApiRouter(): express.Router {
       res.status(502).json({
         error: 'Gagal menghubungi Web App GAS. Pastikan deployment Web App diset "Anyone" dan URL benar.',
       });
+    }
+  });
+
+  /* ==================== CETAK BARCODE SEMUA ANGGOTA ==================== */
+
+  router.get('/barcode-cards', requireAuth(['ADMIN', 'PEMBINA', 'SISWA']), (_req, res) => {
+    const db = readDb();
+    const activeOrg = db.STRUKTUR_ORGANISASI.filter((s) => s.status === 'AKTIF');
+
+    const findJabatan = (refId: string, nama: string): string => {
+      const byRef = activeOrg.find((s) => s.ref_id && s.ref_id === refId);
+      if (byRef) return byRef.jabatan;
+      const byName = activeOrg.find(
+        (s) => s.nama_pemegang.trim().toLowerCase() === nama.trim().toLowerCase()
+      );
+      return byName ? byName.jabatan : '';
+    };
+
+    const cards: PrintableBarcodeCard[] = [];
+
+    // 1. Admin users
+    db.USERS.filter((u) => u.role === 'ADMIN').forEach((u) => {
+      const cleanCode = u.username.toUpperCase().replace(/[^A-Z0-9_-]/g, '') || u.user_id.slice(-6).toUpperCase();
+      cards.push({
+        card_id: u.user_id,
+        kategori: 'ADMIN',
+        kode_barcode: `PASKIB-ADM-${cleanCode}`,
+        nama: u.nama,
+        sublabel: `Administrator · @${u.username}`,
+        jabatan: findJabatan(u.user_id, u.nama) || 'Administrator Sistem',
+        kelas: 'Admin',
+        identifier: u.username,
+        status: u.status,
+      });
+    });
+
+    // 2. Pembina
+    const pembinaUsers = new Map(
+      db.USERS.filter((u) => u.role === 'PEMBINA').map((u) => [u.ref_id, u.username])
+    );
+    db.PEMBINA.forEach((p) => {
+      const suffix = p.nip
+        ? p.nip.replace(/[^A-Za-z0-9]/g, '').slice(-8)
+        : p.pembina_id.replace(/[^A-Za-z0-9]/g, '').slice(-6);
+      const uname = pembinaUsers.get(p.pembina_id);
+      cards.push({
+        card_id: p.pembina_id,
+        kategori: 'PEMBINA',
+        kode_barcode: `PASKIB-PMB-${suffix.toUpperCase()}`,
+        nama: p.nama,
+        sublabel: p.nip ? `NIP ${p.nip}` : uname ? `Pembina · @${uname}` : 'Pembina Ekstrakurikuler',
+        jabatan: findJabatan(p.pembina_id, p.nama) || 'Pembina',
+        kelas: 'Pembina',
+        identifier: p.nip || p.pembina_id,
+        status: p.status,
+      });
+    });
+
+    // 3. Siswa / Anggota (never expose qr_token here)
+    db.SISWA.forEach((s) => {
+      cards.push({
+        card_id: s.siswa_id,
+        kategori: 'SISWA',
+        kode_barcode: `PASKIB-${s.nis.trim().toUpperCase()}`,
+        nama: s.nama,
+        sublabel: `Kelas ${s.kelas} · NIS ${s.nis}`,
+        jabatan: findJabatan(s.siswa_id, s.nama) || 'Anggota Paskibra',
+        kelas: s.kelas,
+        identifier: s.nis,
+        status: s.status,
+      });
+    });
+
+    res.json(cards);
+  });
+
+  /* ==================== STRUKTUR ORGANISASI ==================== */
+
+  function buildStrukturCandidates(db: ReturnType<typeof readDb>): StrukturCandidate[] {
+    const candidates: StrukturCandidate[] = [];
+    db.PEMBINA.filter((p) => p.status === 'AKTIF').forEach((p) => {
+      candidates.push({
+        id: p.pembina_id,
+        role: 'PEMBINA',
+        nama: p.nama,
+        sublabel: p.nip ? `Pembina · NIP ${p.nip}` : 'Pembina Ekstrakurikuler',
+      });
+    });
+    db.USERS.filter((u) => u.role === 'ADMIN' && u.status === 'AKTIF').forEach((u) => {
+      candidates.push({
+        id: u.user_id,
+        role: 'ADMIN',
+        nama: u.nama,
+        sublabel: `Admin · @${u.username}`,
+      });
+    });
+    db.SISWA.filter((s) => s.status === 'AKTIF').forEach((s) => {
+      candidates.push({
+        id: s.siswa_id,
+        role: 'SISWA',
+        nama: s.nama,
+        sublabel: `Siswa · Kelas ${s.kelas} (${s.nis})`,
+      });
+    });
+    return candidates;
+  }
+
+  router.get('/struktur', requireAuth(['ADMIN', 'PEMBINA', 'SISWA']), async (_req, res) => {
+    const payload = await withLock(() => {
+      const db = readDb();
+      const added = ensureDefaultStruktur(db, false);
+      if (added > 0 || !db.strukturInitialized) {
+        db.strukturInitialized = true;
+        writeDb(db);
+      }
+      const items = [...db.STRUKTUR_ORGANISASI].sort((a, b) => a.urutan - b.urutan);
+      return {
+        items,
+        candidates: buildStrukturCandidates(db),
+      };
+    });
+    res.json(payload);
+  });
+
+  router.post('/struktur/restore-defaults', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
+    const result = await withLock(() => {
+      const db = readDb();
+      const added = ensureDefaultStruktur(db, true);
+      appendAuditLog(db, {
+        user_id: req.authUser!.user_id,
+        aktivitas: 'RESTORE_STRUKTUR',
+        tabel: 'STRUKTUR_ORGANISASI',
+        record_id: 'DEFAULTS',
+        keterangan: `Memuat posisi standar struktur organisasi (${added} posisi ditambahkan)`,
+      });
+      writeDb(db);
+      return {
+        added,
+        items: [...db.STRUKTUR_ORGANISASI].sort((a, b) => a.urutan - b.urutan),
+      };
+    });
+    res.json(result);
+  });
+
+  router.post('/struktur', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
+    const jabatan = sanitizeText(req.body?.jabatan, 80);
+    const nama_pemegang = sanitizeText(req.body?.nama_pemegang, 120) || 'Belum Ditentukan';
+    const rawKategori = String(req.body?.kategori || 'BIDANG').toUpperCase();
+    const validCategories: OrgCategory[] = ['PEMBINA_PELATIH', 'INTI', 'BIDANG', 'ANGGOTA'];
+    const kategori: OrgCategory = validCategories.includes(rawKategori as OrgCategory)
+      ? (rawKategori as OrgCategory)
+      : 'BIDANG';
+    const rawRefRole = String(req.body?.ref_role || 'EKSTERNAL').toUpperCase();
+    const validRefRoles = ['ADMIN', 'PEMBINA', 'SISWA', 'EKSTERNAL'] as const;
+    const ref_role = validRefRoles.includes(rawRefRole as (typeof validRefRoles)[number])
+      ? (rawRefRole as (typeof validRefRoles)[number])
+      : 'EKSTERNAL';
+    const ref_id = sanitizeText(req.body?.ref_id, 40);
+    const kontak = sanitizeText(req.body?.kontak, 40);
+    const periode = sanitizeText(req.body?.periode, 30);
+    const keterangan = sanitizeText(req.body?.keterangan, 250);
+    const status = req.body?.status === 'NONAKTIF' ? 'NONAKTIF' : 'AKTIF';
+    const requestedOrder = Number(req.body?.urutan);
+
+    if (!jabatan) {
+      res.status(400).json({ error: 'Nama jabatan struktur organisasi wajib diisi.' });
+      return;
+    }
+
+    const created = await withLock(() => {
+      const db = readDb();
+      const maxOrder = db.STRUKTUR_ORGANISASI.reduce((max, item) => Math.max(max, item.urutan), 0);
+      const rec: StrukturOrganisasiRecord = {
+        struktur_id: generateUniqueId('STR'),
+        jabatan,
+        kategori,
+        nama_pemegang,
+        ref_role,
+        ref_id,
+        kontak,
+        periode: periode || db.settings.tahun_ajaran || '2026/2027',
+        urutan: Number.isFinite(requestedOrder) && requestedOrder > 0 ? Math.round(requestedOrder) : maxOrder + 1,
+        keterangan,
+        status,
+        updated_at: getJakartaDateTime(),
+      };
+      db.STRUKTUR_ORGANISASI.push(rec);
+      db.strukturInitialized = true;
+      appendAuditLog(db, {
+        user_id: req.authUser!.user_id,
+        aktivitas: 'ADD_STRUKTUR',
+        tabel: 'STRUKTUR_ORGANISASI',
+        record_id: rec.struktur_id,
+        keterangan: `Menambahkan jabatan ${jabatan}: ${nama_pemegang}`,
+      });
+      writeDb(db);
+      return rec;
+    });
+
+    res.status(201).json(created);
+  });
+
+  router.put('/struktur/:id', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
+    const id = sanitizeText(req.params.id, 40);
+    const jabatan = sanitizeText(req.body?.jabatan, 80);
+    const nama_pemegang = sanitizeText(req.body?.nama_pemegang, 120);
+    const rawKategori = String(req.body?.kategori || '').toUpperCase();
+    const validCategories: OrgCategory[] = ['PEMBINA_PELATIH', 'INTI', 'BIDANG', 'ANGGOTA'];
+    const rawRefRole = String(req.body?.ref_role || '').toUpperCase();
+    const validRefRoles = ['ADMIN', 'PEMBINA', 'SISWA', 'EKSTERNAL'] as const;
+
+    if (!jabatan) {
+      res.status(400).json({ error: 'Nama jabatan wajib diisi.' });
+      return;
+    }
+
+    try {
+      const updated = await withLock(() => {
+        const db = readDb();
+        const target = db.STRUKTUR_ORGANISASI.find((s) => s.struktur_id === id);
+        if (!target) throw new Error('NOT_FOUND');
+
+        target.jabatan = jabatan;
+        if (nama_pemegang) target.nama_pemegang = nama_pemegang;
+        if (validCategories.includes(rawKategori as OrgCategory)) {
+          target.kategori = rawKategori as OrgCategory;
+        }
+        if (validRefRoles.includes(rawRefRole as (typeof validRefRoles)[number])) {
+          target.ref_role = rawRefRole as (typeof validRefRoles)[number];
+        }
+        if (req.body?.ref_id !== undefined) target.ref_id = sanitizeText(req.body.ref_id, 40);
+        if (req.body?.kontak !== undefined) target.kontak = sanitizeText(req.body.kontak, 40);
+        if (req.body?.periode !== undefined) target.periode = sanitizeText(req.body.periode, 30) || target.periode;
+        if (req.body?.keterangan !== undefined) target.keterangan = sanitizeText(req.body.keterangan, 250);
+        if (req.body?.urutan !== undefined && Number.isFinite(Number(req.body.urutan))) {
+          target.urutan = Math.max(1, Math.round(Number(req.body.urutan)));
+        }
+        if (req.body?.status === 'AKTIF' || req.body?.status === 'NONAKTIF') {
+          target.status = req.body.status;
+        }
+        target.updated_at = getJakartaDateTime();
+
+        appendAuditLog(db, {
+          user_id: req.authUser!.user_id,
+          aktivitas: 'UPDATE_STRUKTUR',
+          tabel: 'STRUKTUR_ORGANISASI',
+          record_id: id,
+          keterangan: `Memperbarui struktur ${target.jabatan}: ${target.nama_pemegang}`,
+        });
+        writeDb(db);
+        return target;
+      });
+      res.json(updated);
+    } catch {
+      res.status(404).json({ error: 'Data struktur organisasi tidak ditemukan.' });
+    }
+  });
+
+  router.post('/struktur/reorder', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
+    const id = sanitizeText(req.body?.struktur_id, 40);
+    const direction = req.body?.direction === 'up' ? 'up' : 'down';
+
+    try {
+      const items = await withLock(() => {
+        const db = readDb();
+        const sorted = [...db.STRUKTUR_ORGANISASI].sort((a, b) => a.urutan - b.urutan);
+        const idx = sorted.findIndex((s) => s.struktur_id === id);
+        if (idx === -1) throw new Error('NOT_FOUND');
+
+        const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+        if (swapIdx >= 0 && swapIdx < sorted.length) {
+          const temp = sorted[idx];
+          sorted[idx] = sorted[swapIdx];
+          sorted[swapIdx] = temp;
+        }
+        sorted.forEach((item, index) => {
+          item.urutan = index + 1;
+        });
+        db.STRUKTUR_ORGANISASI = sorted;
+        writeDb(db);
+        return sorted;
+      });
+      res.json(items);
+    } catch {
+      res.status(404).json({ error: 'Jabatan tidak ditemukan.' });
+    }
+  });
+
+  router.delete('/struktur/:id', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
+    const id = sanitizeText(req.params.id, 40);
+    try {
+      await withLock(() => {
+        const db = readDb();
+        const idx = db.STRUKTUR_ORGANISASI.findIndex((s) => s.struktur_id === id);
+        if (idx === -1) throw new Error('NOT_FOUND');
+        const removed = db.STRUKTUR_ORGANISASI[idx];
+        db.STRUKTUR_ORGANISASI.splice(idx, 1);
+        db.STRUKTUR_ORGANISASI.sort((a, b) => a.urutan - b.urutan).forEach((item, index) => {
+          item.urutan = index + 1;
+        });
+        appendAuditLog(db, {
+          user_id: req.authUser!.user_id,
+          aktivitas: 'DELETE_STRUKTUR',
+          tabel: 'STRUKTUR_ORGANISASI',
+          record_id: id,
+          keterangan: `Menghapus jabatan ${removed.jabatan} (${removed.nama_pemegang})`,
+        });
+        writeDb(db);
+      });
+      res.json({ ok: true });
+    } catch {
+      res.status(404).json({ error: 'Jabatan struktur organisasi tidak ditemukan.' });
     }
   });
 

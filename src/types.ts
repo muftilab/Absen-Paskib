@@ -202,3 +202,45 @@ export interface SiswaDashboardData {
   jadwalLatihan: JadwalRecord[];
   monthlyTrend: MonthlyChartPoint[];
 }
+
+export type OrgCategory = 'PEMBINA_PELATIH' | 'INTI' | 'BIDANG' | 'ANGGOTA';
+
+export interface StrukturOrganisasiRecord {
+  struktur_id: string;
+  jabatan: string;
+  kategori: OrgCategory;
+  nama_pemegang: string;
+  ref_role: 'ADMIN' | 'PEMBINA' | 'SISWA' | 'EKSTERNAL';
+  ref_id: string;
+  kontak: string;
+  periode: string;
+  urutan: number;
+  keterangan: string;
+  status: RecordStatus;
+  updated_at: string;
+}
+
+export interface StrukturCandidate {
+  id: string;
+  role: 'ADMIN' | 'PEMBINA' | 'SISWA';
+  nama: string;
+  sublabel: string;
+}
+
+export interface StrukturResponse {
+  items: StrukturOrganisasiRecord[];
+  candidates: StrukturCandidate[];
+}
+
+export interface PrintableBarcodeCard {
+  card_id: string;
+  kategori: UserRole;
+  kode_barcode: string;
+  nama: string;
+  sublabel: string;
+  jabatan: string;
+  kelas: string;
+  identifier: string;
+  status: RecordStatus;
+}
+

@@ -4,7 +4,10 @@ import {
   CalendarCheck,
   CheckCircle2,
   GraduationCap,
+  Network,
   Percent,
+  Printer,
+  ScanBarcode,
   UserCheck,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
@@ -143,13 +146,39 @@ export function AdminDashboard({
             </span>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('laporan')}
-          className="text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap"
-        >
-          Buka Laporan Lengkap →
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate('scan-barcode-paskib')}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1B36] hover:bg-slate-800 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+          >
+            <ScanBarcode className="w-3.5 h-3.5" />
+            Scan Barcode
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('cetak-barcode')}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap"
+          >
+            <Printer className="w-3.5 h-3.5 text-blue-700" />
+            Cetak Barcode
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('struktur-organisasi')}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap"
+          >
+            <Network className="w-3.5 h-3.5 text-emerald-700" />
+            Struktur Organisasi
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('laporan')}
+            className="min-h-[38px] px-2 text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap"
+          >
+            Laporan →
+          </button>
+        </div>
       </div>
 
       {/* Charts */}

@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, CheckCircle2, CreditCard, Percent, QrCode, ScanBarcode } from 'lucide-react';
+import { CalendarDays, CheckCircle2, CreditCard, Network, Percent, Printer, QrCode, ScanBarcode } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { formatIndonesianDate, STATUS_META } from '../lib/formatters';
 import type { SiswaDashboardData, SystemStatus } from '../types';
+import type { NavRouteId } from '../components/LayoutShell';
 import { QrCardModal, QrImage } from '../components/QrCodeView';
 import { BarcodeImage, getPaskibBarcodeCode } from '../components/BarcodeView';
 
 export function SiswaDashboard({
   systemSettings,
+  onNavigate,
 }: {
   systemSettings: SystemStatus['settings'];
+  onNavigate?: (route: NavRouteId) => void;
 }) {
   const [data, setData] = useState<SiswaDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -142,11 +145,31 @@ export function SiswaDashboard({
           <button
             type="button"
             onClick={() => setShowCardModal(true)}
-            className="mt-3 min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+            className="mt-3 min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
             <CreditCard className="w-3.5 h-3.5" />
             Lihat &amp; Cetak Kartu
           </button>
+          {onNavigate && (
+            <div className="flex items-center justify-center gap-2 mt-2.5">
+              <button
+                type="button"
+                onClick={() => onNavigate('cetak-barcode')}
+                className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+              >
+                <Printer className="w-3.5 h-3.5 text-blue-700" />
+                Cetak Barcode
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('struktur-organisasi')}
+                className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+              >
+                <Network className="w-3.5 h-3.5 text-emerald-700" />
+                Struktur
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

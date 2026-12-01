@@ -9,6 +9,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Network,
+  Printer,
   QrCode,
   ScanBarcode,
   Settings,
@@ -27,6 +29,8 @@ export type NavRouteId =
   | 'absensi-manual'
   | 'absensi-qr'
   | 'scan-barcode-paskib'
+  | 'cetak-barcode'
+  | 'struktur-organisasi'
   | 'rekap'
   | 'laporan'
   | 'pengaturan';
@@ -74,6 +78,20 @@ export const NAV_ITEMS: NavItem[] = [
     shortLabel: 'Barcode',
     icon: ScanBarcode,
     roles: ['ADMIN', 'PEMBINA'],
+  },
+  {
+    id: 'cetak-barcode',
+    label: 'Cetak Barcode',
+    shortLabel: 'Cetak',
+    icon: Printer,
+    roles: ['ADMIN', 'PEMBINA', 'SISWA'],
+  },
+  {
+    id: 'struktur-organisasi',
+    label: 'Struktur Organisasi',
+    shortLabel: 'Struktur',
+    icon: Network,
+    roles: ['ADMIN', 'PEMBINA', 'SISWA'],
   },
   {
     id: 'siswa',
@@ -144,8 +162,8 @@ export function LayoutShell({
   // Thumb-zone quick mobile tabs: include Barcode Paskib & QR directly for Pembina/Admin
   const mobileQuickIds: NavRouteId[] =
     user.role === 'SISWA'
-      ? ['dashboard', 'jadwal', 'rekap', 'pengaturan']
-      : ['dashboard', 'sesi', 'absensi-qr', 'scan-barcode-paskib', 'rekap'];
+      ? ['dashboard', 'cetak-barcode', 'struktur-organisasi', 'rekap', 'pengaturan']
+      : ['dashboard', 'sesi', 'scan-barcode-paskib', 'cetak-barcode', 'struktur-organisasi'];
   const mobileQuickItems = mobileQuickIds
     .map((id) => visibleItems.find((i) => i.id === id))
     .filter((i): i is NavItem => Boolean(i));

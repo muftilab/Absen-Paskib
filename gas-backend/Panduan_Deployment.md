@@ -21,12 +21,13 @@
    - `Jadwal.gs`
    - `Sesi.gs`
    - `Absensi.gs`
+   - `Struktur.gs`
    - `Laporan.gs`
    - `Audit.gs`
 
 ## 3. Inisialisasi Database & Akun Admin Pertama
 1. Pada editor Apps Script, pilih fungsi **`initializeDatabase`** lalu klik **Run** (Berikan izin akses Google Spreadsheet saat diminta).
-2. Delapan sheet (`USERS`, `SISWA`, `PEMBINA`, `EKSKUL`, `JADWAL`, `SESI_ABSENSI`, `ABSENSI`, `LOG_AKTIVITAS`) akan dibuat otomatis lengkap dengan header tanpa menimpa data yang sudah ada.
+2. Sembilan sheet (`USERS`, `SISWA`, `PEMBINA`, `EKSKUL`, `JADWAL`, `SESI_ABSENSI`, `ABSENSI`, `STRUKTUR_ORGANISASI`, `LOG_AKTIVITAS`) akan dibuat otomatis lengkap dengan header tanpa menimpa data yang sudah ada.
 3. Untuk membuat akun admin pertama dari editor GAS, jalankan fungsi:
    ```javascript
    function setupAdminAwal() {

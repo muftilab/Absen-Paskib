@@ -1,6 +1,10 @@
 {
-  "name": "EKS-ABSEN — Sistem Informasi Kehadiran Ekstrakurikuler",
+  "name": "EKS-ABSEN — Sistem Informasi Kehadiran Ekstrakurikuler Paskibra",
   "description": "Aplikasi web manajemen kehadiran ekstrakurikuler SMP berbasis Google Spreadsheet dan Google Apps Script dengan absensi manual dan QR Code.",
-  "requestFramePermissions": ["camera"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
