@@ -169,6 +169,99 @@ function scanQrAttendance(token, qrToken, sessionId) {
   }
 }
 
+function scanBarcodePaskib(token, barcodeValue, sessionId, statusCode) {
+  var actor = requireAuth_(token, ['ADMIN', 'PEMBINA']);
+  var cleanCode = sanitizeInput_(barcodeValue, 80);
+  var cleanSesiId = sanitizeInput_(sessionId, 40);
+  var finalStatus = String(statusCode || 'H').toUpperCase() === 'T' ? 'T' : 'H';
+
+  if (!cleanCode || !cleanSesiId) {
+    throw new Error('Kode barcode dan ID sesi wajib diisi.');
+  }
+
+  var upper = cleanCode.toUpperCase();
+  var extractedNis = upper.indexOf('PASKIB-') === 0 ? upper.substring(7) : upper;
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var sesiList = sheetToObjects_(getSheet_('SESI_ABSENSI'));
+    var sesi = null;
+    for (var i = 0; i < sesiList.length; i++) {
+      if (sesiList[i].sesi_id === cleanSesiId) {
+        sesi = sesiList[i];
+        break;
+      }
+    }
+    if (!sesi) throw new Error('Sesi absensi tidak ditemukan.');
+    if (sesi.status !== 'DIBUKA') {
+      throw new Error('Pemindaian ditolak: Sesi absensi sudah ditutup atau belum dibuka.');
+    }
+
+    var siswaList = sheetToObjects_(getSheet_('SISWA'));
+    var student = null;
+    for (var j = 0; j < siswaList.length; j++) {
+      var sQr = String(siswaList[j].qr_token || '').toUpperCase();
+      var sNis = String(siswaList[j].nis || '').toUpperCase();
+      if (sQr === upper || sNis === upper || sNis === extractedNis) {
+        student = siswaList[j];
+        break;
+      }
+    }
+    if (!student) {
+      throw new Error('Barcode anggota Paskib tidak dikenali atau belum terdaftar.');
+    }
+    if (student.status !== 'AKTIF') {
+      throw new Error('Anggota ' + student.nama + ' berstatus NONAKTIF.');
+    }
+
+    var absSheet = getSheet_('ABSENSI');
+    var existing = sheetToObjects_(absSheet);
+    for (var k = 0; k < existing.length; k++) {
+      if (existing[k].sesi_id === cleanSesiId && existing[k].siswa_id === student.siswa_id) {
+        throw new Error('Anggota ' + student.nama + ' (' + student.kelas + ') sudah tercatat pada sesi ini.');
+      }
+    }
+
+    var absensiId = generateId_('ABS');
+    var waktu = getJakartaTime_();
+    var updatedAt = getJakartaDateTime_();
+
+    absSheet.appendRow([
+      absensiId,
+      cleanSesiId,
+      student.siswa_id,
+      sesi.tanggal,
+      waktu,
+      finalStatus,
+      'BARCODE',
+      finalStatus === 'T' ? 'Scan Barcode Paskib (Terlambat)' : 'Scan Barcode Anggota Paskib',
+      actor.user_id,
+      updatedAt,
+    ]);
+
+    logActivityInternal_(
+      actor.user_id,
+      'SCAN_BARCODE_PASKIB',
+      'ABSENSI',
+      absensiId,
+      'Barcode Paskib (' + finalStatus + ') ' + student.nama + ' (' + student.kelas + ')'
+    );
+
+    return {
+      absensi_id: absensiId,
+      siswa_id: student.siswa_id,
+      nama: student.nama,
+      kelas: student.kelas,
+      nis: student.nis,
+      waktu: waktu,
+      status: finalStatus,
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function getAttendanceBySession(token, sessionId) {
   requireAuth_(token, ['ADMIN', 'PEMBINA']);
   var records = sheetToObjects_(getSheet_('ABSENSI')).filter(function (a) {

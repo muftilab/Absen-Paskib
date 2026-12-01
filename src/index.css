@@ -9,6 +9,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
@@ -20,7 +21,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Print utilities for QR ID cards & reports */
+/* Safe area padding for iOS/Android notch and home indicator */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle executive card elevation */
+.saas-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Print utilities for QR & Barcode ID cards and reports */
 @media print {
   .no-print {
     display: none !important;

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, CheckCircle2, CreditCard, Percent } from 'lucide-react';
+import { CalendarDays, CheckCircle2, CreditCard, Percent, QrCode, ScanBarcode } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { formatIndonesianDate, STATUS_META } from '../lib/formatters';
 import type { SiswaDashboardData, SystemStatus } from '../types';
 import { QrCardModal, QrImage } from '../components/QrCodeView';
+import { BarcodeImage, getPaskibBarcodeCode } from '../components/BarcodeView';
 
 export function SiswaDashboard({
   systemSettings,
@@ -13,6 +14,7 @@ export function SiswaDashboard({
   const [data, setData] = useState<SiswaDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [showCardModal, setShowCardModal] = useState(false);
+  const [idMode, setIdMode] = useState<'QR' | 'BARCODE'>('QR');
 
   useEffect(() => {
     let active = true;
@@ -95,20 +97,55 @@ export function SiswaDashboard({
           </div>
         </div>
 
-        {/* Personal QR Code Box */}
-        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-center">
-          <QrImage token={data.siswa.qr_token} size={156} />
-          <p className="text-xs font-mono text-slate-500 mt-3">{data.siswa.qr_token}</p>
+        {/* Personal QR & Paskib Barcode Box */}
+        <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center text-center">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg w-full max-w-[240px] mb-3">
+            <button
+              type="button"
+              onClick={() => setIdMode('QR')}
+              className={`min-h-[36px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md transition-colors ${
+                idMode === 'QR' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              QR Code
+            </button>
+            <button
+              type="button"
+              onClick={() => setIdMode('BARCODE')}
+              className={`min-h-[36px] inline-flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md transition-colors ${
+                idMode === 'BARCODE' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+              }`}
+            >
+              <ScanBarcode className="w-3.5 h-3.5" />
+              Barcode Paskib
+            </button>
+          </div>
+
+          {idMode === 'QR' ? (
+            <>
+              <QrImage token={data.siswa.qr_token} size={148} />
+              <p className="text-xs font-mono text-slate-500 mt-2.5">{data.siswa.qr_token}</p>
+            </>
+          ) : (
+            <div className="py-5 w-full flex flex-col items-center">
+              <BarcodeImage value={getPaskibBarcodeCode(data.siswa.nis)} height={64} />
+              <p className="text-xs text-slate-500 mt-2">
+                Kode Anggota Paskib: <span className="font-mono font-semibold">{getPaskibBarcodeCode(data.siswa.nis)}</span>
+              </p>
+            </div>
+          )}
+
           <p className="text-xs text-slate-600 mt-1">
-            Tunjukkan QR ini ke pembina saat sesi latihan dibuka.
+            Tunjukkan {idMode === 'QR' ? 'QR Code' : 'Barcode Paskib'} ke pembina saat absensi.
           </p>
           <button
             type="button"
             onClick={() => setShowCardModal(true)}
-            className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+            className="mt-3 min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
             <CreditCard className="w-3.5 h-3.5" />
-            Lihat & Cetak Kartu QR
+            Lihat &amp; Cetak Kartu
           </button>
         </div>
       </div>
@@ -204,6 +241,7 @@ export function SiswaDashboard({
           siswa={data.siswa}
           schoolName={systemSettings.nama_sekolah}
           ekskulName={systemSettings.nama_ekskul}
+          initialMode={idMode}
           onClose={() => setShowCardModal(false)}
         />
       )}

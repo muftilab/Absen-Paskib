@@ -5,6 +5,7 @@ import {
   Play,
   Plus,
   QrCode,
+  ScanBarcode,
   Unlock,
   X,
 } from 'lucide-react';
@@ -261,10 +262,18 @@ export function SesiPage({
                       <button
                         type="button"
                         onClick={() => onSelectSessionAndNavigate(s.sesi_id, 'absensi-qr')}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white whitespace-nowrap"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white whitespace-nowrap"
                       >
                         <QrCode className="w-3.5 h-3.5" />
                         Scan QR
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectSessionAndNavigate(s.sesi_id, 'scan-barcode-paskib')}
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-[#0B1B36] hover:bg-slate-800 text-white whitespace-nowrap"
+                      >
+                        <ScanBarcode className="w-3.5 h-3.5 text-emerald-400" />
+                        Barcode Paskib
                       </button>
                       <button
                         type="button"

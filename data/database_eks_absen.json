@@ -1,0 +1,877 @@
+{
+  "initialized": true,
+  "settings": {
+    "nama_sekolah": "SMP Negeri 1 Ambulu",
+    "alamat_sekolah": "Jl. Kotta Blater No.05 Ambulu",
+    "tahun_ajaran": "2026/2027",
+    "nama_ekskul": "Paskibra",
+    "deskripsi_ekskul": "Kegiatan ekstrakurikuler pengembangan karakter, kedisiplinan, dan kepramukaan tingkat SMP.",
+    "lokasi_default": "Lapangan Utama & Aula Sekolah",
+    "logo_url": "",
+    "spreadsheet_id": "",
+    "gas_web_app_url": "",
+    "connection_mode": "LOCAL_SYNC"
+  },
+  "USERS": [
+    {
+      "user_id": "USR-FE85F2F412",
+      "username": "admin",
+      "password_hash": "66912552f730ecb8dffe8b17bcfb94e1:ff01c7fdfb83f48d8107a659c76a393484a65e7f2aee9034967952bd1dece2bddce07c7eeccf24c70068abfe3e16074c19edff86df030105c067a84616ebadc1",
+      "role": "ADMIN",
+      "ref_id": "ADMIN-01",
+      "nama": "Administrator Paskibra",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:35"
+    },
+    {
+      "user_id": "USR-A50BDB6800",
+      "username": "pembina.budi",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "PEMBINA",
+      "ref_id": "PMB-6E78907E48",
+      "nama": "Budi Santoso, S.Pd.",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-EA30681319",
+      "username": "pembina.siti",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "PEMBINA",
+      "ref_id": "PMB-6A3ECA23CA",
+      "nama": "Siti Rahmawati, S.Pd.",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-44EA846118",
+      "username": "20260701",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-3B49228B5D",
+      "nama": "Ahmad Fauzan Pratama",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-2B65D3B235",
+      "username": "20260702",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-9D72784451",
+      "nama": "Aisyah Putri Maharani",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-F951F1F0AB",
+      "username": "20260703",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-41BE9F5E9A",
+      "nama": "Bagas Aditya Nugraha",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-8C18546830",
+      "username": "20260704",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-2E116BD9AE",
+      "nama": "Citra Lestari Wijaya",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-8EC63E8FE6",
+      "username": "20260801",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-086BD918B1",
+      "nama": "Dimas Rizky Ramadhan",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-32744F04EB",
+      "username": "20260802",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-FAF7743C4F",
+      "nama": "Fitri Handayani",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-A5F76B0546",
+      "username": "20260803",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-7F090510DC",
+      "nama": "Galih Permana Putra",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-3348121594",
+      "username": "20260804",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-234DACED89",
+      "nama": "Hana Salsabila",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-C38407898D",
+      "username": "20260901",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-A7F4AD3ED7",
+      "nama": "Irfan Hakim Maulana",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    },
+    {
+      "user_id": "USR-CBB78F3937",
+      "username": "20260902",
+      "password_hash": "08a3db4a2e33024cb8b212992460a02a:8a066b804eb558ad9c1a63225cfa2ca01845234a89bc321b13e4a553e23071d77ee697770232a1c2558f3609c6abf5533908ea180cbe684cd0c2f3f6e09483d8",
+      "role": "SISWA",
+      "ref_id": "SIS-4517D8C828",
+      "nama": "Nadia Kusuma Wardani",
+      "status": "AKTIF",
+      "created_at": "2026-12-01 08:30:36"
+    }
+  ],
+  "SISWA": [
+    {
+      "siswa_id": "SIS-3B49228B5D",
+      "nis": "20260701",
+      "nama": "Ahmad Fauzan Pratama",
+      "kelas": "7A",
+      "jenis_kelamin": "L",
+      "qr_token": "EKS-15239BDB03457D885172",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-9D72784451",
+      "nis": "20260702",
+      "nama": "Aisyah Putri Maharani",
+      "kelas": "7A",
+      "jenis_kelamin": "P",
+      "qr_token": "EKS-80DBE0C6021ED3BBA7FB",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-41BE9F5E9A",
+      "nis": "20260703",
+      "nama": "Bagas Aditya Nugraha",
+      "kelas": "7B",
+      "jenis_kelamin": "L",
+      "qr_token": "EKS-D383D1A0FEBEDC422155",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-2E116BD9AE",
+      "nis": "20260704",
+      "nama": "Citra Lestari Wijaya",
+      "kelas": "7B",
+      "jenis_kelamin": "P",
+      "qr_token": "EKS-86A6642C199025647E7A",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-086BD918B1",
+      "nis": "20260801",
+      "nama": "Dimas Rizky Ramadhan",
+      "kelas": "8A",
+      "jenis_kelamin": "L",
+      "qr_token": "EKS-4FCF2DF2682692F40235",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-FAF7743C4F",
+      "nis": "20260802",
+      "nama": "Fitri Handayani",
+      "kelas": "8A",
+      "jenis_kelamin": "P",
+      "qr_token": "EKS-FEC923DFC031AB68C218",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-7F090510DC",
+      "nis": "20260803",
+      "nama": "Galih Permana Putra",
+      "kelas": "8B",
+      "jenis_kelamin": "L",
+      "qr_token": "EKS-251C86BB6694AB3BE079",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-234DACED89",
+      "nis": "20260804",
+      "nama": "Hana Salsabila",
+      "kelas": "8C",
+      "jenis_kelamin": "P",
+      "qr_token": "EKS-50BFE2144FAB0741AF97",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-A7F4AD3ED7",
+      "nis": "20260901",
+      "nama": "Irfan Hakim Maulana",
+      "kelas": "9A",
+      "jenis_kelamin": "L",
+      "qr_token": "EKS-EC94153AA5322B492351",
+      "status": "AKTIF"
+    },
+    {
+      "siswa_id": "SIS-4517D8C828",
+      "nis": "20260902",
+      "nama": "Nadia Kusuma Wardani",
+      "kelas": "9B",
+      "jenis_kelamin": "P",
+      "qr_token": "EKS-6C7BC2035D3413818A85",
+      "status": "AKTIF"
+    }
+  ],
+  "PEMBINA": [
+    {
+      "pembina_id": "PMB-6E78907E48",
+      "nama": "Budi Santoso, S.Pd.",
+      "nip": "198504122010011008",
+      "email": "budi.santoso@smpn1.sch.id",
+      "no_hp": "081234567801",
+      "status": "AKTIF"
+    },
+    {
+      "pembina_id": "PMB-6A3ECA23CA",
+      "nama": "Siti Rahmawati, S.Pd.",
+      "nip": "198908212015022004",
+      "email": "siti.rahma@smpn1.sch.id",
+      "no_hp": "081234567802",
+      "status": "AKTIF"
+    }
+  ],
+  "EKSKUL": [
+    {
+      "ekskul_id": "EKS-5676867EDC",
+      "nama_ekskul": "Paskibra",
+      "deskripsi": "Kegiatan ekstrakurikuler pengembangan karakter, kedisiplinan, dan kepramukaan tingkat SMP.",
+      "pembina_id": "PMB-6E78907E48",
+      "lokasi": "Lapangan Utama & Aula Sekolah",
+      "status": "AKTIF"
+    }
+  ],
+  "JADWAL": [
+    {
+      "jadwal_id": "JDW-91FDB670BA",
+      "hari": "Jumat",
+      "jam_mulai": "14:30",
+      "jam_selesai": "16:30",
+      "lokasi": "Lapangan Utama SMP",
+      "keterangan": "Latihan Rutin Mingguan & Baris-Berbaris",
+      "status": "AKTIF"
+    },
+    {
+      "jadwal_id": "JDW-6BA9C17D3A",
+      "hari": "Sabtu",
+      "jam_mulai": "08:00",
+      "jam_selesai": "10:30",
+      "lokasi": "Aula Serbaguna",
+      "keterangan": "Materi Kepemimpinan, Tali-Temali & Evaluasi",
+      "status": "AKTIF"
+    }
+  ],
+  "SESI_ABSENSI": [
+    {
+      "sesi_id": "SES-1ABBB092FA",
+      "tanggal": "2026-11-03",
+      "jadwal_id": "JDW-91FDB670BA",
+      "pembina_id": "PMB-6E78907E48",
+      "waktu_buka": "2026-11-03 14:30:00",
+      "waktu_tutup": "2026-11-03 16:30:00",
+      "status": "DITUTUP",
+      "keterangan": "Pertemuan Ke-1 — Latihan Terjadwal"
+    },
+    {
+      "sesi_id": "SES-EC8A9C564C",
+      "tanggal": "2026-11-10",
+      "jadwal_id": "JDW-6BA9C17D3A",
+      "pembina_id": "PMB-6A3ECA23CA",
+      "waktu_buka": "2026-11-10 14:30:00",
+      "waktu_tutup": "2026-11-10 16:30:00",
+      "status": "DITUTUP",
+      "keterangan": "Pertemuan Ke-2 — Latihan Terjadwal"
+    },
+    {
+      "sesi_id": "SES-0628584AA3",
+      "tanggal": "2026-11-17",
+      "jadwal_id": "JDW-91FDB670BA",
+      "pembina_id": "PMB-6E78907E48",
+      "waktu_buka": "2026-11-17 14:30:00",
+      "waktu_tutup": "2026-11-17 16:30:00",
+      "status": "DITUTUP",
+      "keterangan": "Pertemuan Ke-3 — Latihan Terjadwal"
+    },
+    {
+      "sesi_id": "SES-36093F8D72",
+      "tanggal": "2026-11-24",
+      "jadwal_id": "JDW-6BA9C17D3A",
+      "pembina_id": "PMB-6A3ECA23CA",
+      "waktu_buka": "2026-11-24 14:30:00",
+      "waktu_tutup": "2026-11-24 16:30:00",
+      "status": "DITUTUP",
+      "keterangan": "Pertemuan Ke-4 — Latihan Terjadwal"
+    },
+    {
+      "sesi_id": "SES-F29EF31118",
+      "tanggal": "2026-12-01",
+      "jadwal_id": "JDW-91FDB670BA",
+      "pembina_id": "PMB-6E78907E48",
+      "waktu_buka": "2026-12-01 08:30:36",
+      "waktu_tutup": "",
+      "status": "DIBUKA",
+      "keterangan": "Sesi Latihan Aktif Hari Ini"
+    }
+  ],
+  "ABSENSI": [
+    {
+      "absensi_id": "ABS-F41A87B252",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-3B49228B5D",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-CD037FE23F",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-9D72784451",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-39FB2BCFF6",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-41BE9F5E9A",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-F381091F77",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-2E116BD9AE",
+      "tanggal": "2026-11-03",
+      "waktu": "14:48:12",
+      "status": "T",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-01D7E920F8",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-086BD918B1",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-6E56E379F1",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-FAF7743C4F",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-B6F9E51BF9",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-7F090510DC",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "A",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-F4540C2C87",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-234DACED89",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-DB83185D5E",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-A7F4AD3ED7",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-EE2575AD30",
+      "sesi_id": "SES-1ABBB092FA",
+      "siswa_id": "SIS-4517D8C828",
+      "tanggal": "2026-11-03",
+      "waktu": "14:32:05",
+      "status": "I",
+      "metode": "MANUAL",
+      "keterangan": "Izin kegiatan keluarga",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-03 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-42A764A640",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-3B49228B5D",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-F3E772772C",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-9D72784451",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-BCE58937C8",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-41BE9F5E9A",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "S",
+      "metode": "QR",
+      "keterangan": "Surat keterangan sakit",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-054E26F9DB",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-2E116BD9AE",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-E5252470A1",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-086BD918B1",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-09E9C80774",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-FAF7743C4F",
+      "tanggal": "2026-11-10",
+      "waktu": "14:48:12",
+      "status": "T",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-CF92B35727",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-7F090510DC",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "A",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-696C7A6AA2",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-234DACED89",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-C23A399987",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-A7F4AD3ED7",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-65FE386F2E",
+      "sesi_id": "SES-EC8A9C564C",
+      "siswa_id": "SIS-4517D8C828",
+      "tanggal": "2026-11-10",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-10 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-FE4D9AF1C4",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-3B49228B5D",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-A1659F9D48",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-9D72784451",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "I",
+      "metode": "MANUAL",
+      "keterangan": "Izin kegiatan keluarga",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-182D5E0A3B",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-41BE9F5E9A",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-23BB195E04",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-2E116BD9AE",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-AA5CEF2B64",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-086BD918B1",
+      "tanggal": "2026-11-17",
+      "waktu": "14:48:12",
+      "status": "T",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-BAB0FD5E34",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-FAF7743C4F",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-B1DDE625B2",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-7F090510DC",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "A",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-B151E087B0",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-234DACED89",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "A",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-C18DC4B03B",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-A7F4AD3ED7",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-A7A69E0F56",
+      "sesi_id": "SES-0628584AA3",
+      "siswa_id": "SIS-4517D8C828",
+      "tanggal": "2026-11-17",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-17 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-41FD0A5B31",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-3B49228B5D",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-41747031A9",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-9D72784451",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-C2852E8735",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-41BE9F5E9A",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-C56845AB90",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-2E116BD9AE",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-5B80ED8542",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-086BD918B1",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-CAC1552939",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-FAF7743C4F",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-A41B8EE1B3",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-7F090510DC",
+      "tanggal": "2026-11-24",
+      "waktu": "14:48:12",
+      "status": "T",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-585EF1F5ED",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-234DACED89",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "S",
+      "metode": "MANUAL",
+      "keterangan": "Surat keterangan sakit",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-901394E4BA",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-A7F4AD3ED7",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "QR",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    },
+    {
+      "absensi_id": "ABS-80EED53FC5",
+      "sesi_id": "SES-36093F8D72",
+      "siswa_id": "SIS-4517D8C828",
+      "tanggal": "2026-11-24",
+      "waktu": "14:32:05",
+      "status": "H",
+      "metode": "MANUAL",
+      "keterangan": "",
+      "dicatat_oleh": "PMB-6E78907E48",
+      "updated_at": "2026-11-24 14:35:00"
+    }
+  ],
+  "LOG_AKTIVITAS": [
+    {
+      "log_id": "LOG-829D08CBD1",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "LOGOUT",
+      "tabel": "USERS",
+      "record_id": "USR-FE85F2F412",
+      "waktu": "2026-12-01 08:49:32",
+      "keterangan": "Pengguna keluar dari sesi"
+    },
+    {
+      "log_id": "LOG-E1265585F5",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "LOGIN",
+      "tabel": "USERS",
+      "record_id": "USR-FE85F2F412",
+      "waktu": "2026-12-01 08:33:23",
+      "keterangan": "Login berhasil sebagai ADMIN"
+    },
+    {
+      "log_id": "LOG-4E6B20B0D4",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "LOGOUT",
+      "tabel": "USERS",
+      "record_id": "USR-FE85F2F412",
+      "waktu": "2026-12-01 08:32:47",
+      "keterangan": "Pengguna keluar dari sesi"
+    },
+    {
+      "log_id": "LOG-BDC9A4C23D",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "UPDATE_SETTINGS",
+      "tabel": "EKSKUL",
+      "record_id": "SETTINGS",
+      "waktu": "2026-12-01 08:32:06",
+      "keterangan": "Memperbarui identitas sekolah/ekskul (Paskibra)"
+    },
+    {
+      "log_id": "LOG-B1F1351F52",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "SEED_DATA",
+      "tabel": "ALL",
+      "record_id": "DATABASE_EKS_ABSEN",
+      "waktu": "2026-12-01 08:30:36",
+      "keterangan": "Inisialisasi data contoh SMP (2 pembina, 10 siswa, 2 jadwal, 5 sesi absensi)"
+    },
+    {
+      "log_id": "LOG-6C3E672FAC",
+      "user_id": "USR-FE85F2F412",
+      "aktivitas": "INIT_DATABASE",
+      "tabel": "USERS",
+      "record_id": "USR-FE85F2F412",
+      "waktu": "2026-12-01 08:30:36",
+      "keterangan": "Inisialisasi 8 tabel DATABASE_EKS_ABSEN dan akun admin \"admin\""
+    }
+  ]
+}

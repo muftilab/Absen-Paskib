@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import JsBarcode from 'jsbarcode';
 import { Download, Printer, X } from 'lucide-react';
 import type { SiswaRecord } from '../types';
+import { BarcodeImage, getPaskibBarcodeCode } from './BarcodeView';
 
 export function QrImage({
   token,
@@ -54,46 +56,98 @@ export function QrCardModal({
   siswa,
   schoolName,
   ekskulName,
+  initialMode = 'QR',
   onClose,
 }: {
   siswa: SiswaRecord;
   schoolName: string;
   ekskulName: string;
+  initialMode?: 'QR' | 'BARCODE';
   onClose: () => void;
 }) {
-  const [dataUrl, setDataUrl] = useState('');
+  const [cardMode, setCardMode] = useState<'QR' | 'BARCODE'>(initialMode);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [barcodeDataUrl, setBarcodeDataUrl] = useState('');
+
+  const paskibCode = getPaskibBarcodeCode(siswa.nis);
 
   useEffect(() => {
     QRCode.toDataURL(siswa.qr_token, {
       width: 360,
       margin: 2,
       color: { dark: '#0B1B36', light: '#FFFFFF' },
-    }).then(setDataUrl);
-  }, [siswa.qr_token]);
+    }).then(setQrDataUrl);
+
+    try {
+      const canvas = document.createElement('canvas');
+      JsBarcode(canvas, paskibCode, {
+        format: 'CODE128',
+        lineColor: '#0B1B36',
+        background: '#FFFFFF',
+        width: 2.6,
+        height: 82,
+        displayValue: true,
+        font: 'JetBrains Mono',
+        fontSize: 14,
+        margin: 12,
+      });
+      setBarcodeDataUrl(canvas.toDataURL('image/png'));
+    } catch {
+      setBarcodeDataUrl('');
+    }
+  }, [siswa.qr_token, paskibCode]);
 
   function handleDownload() {
-    if (!dataUrl) return;
+    const href = cardMode === 'QR' ? qrDataUrl : barcodeDataUrl;
+    if (!href) return;
     const link = document.createElement('a');
-    link.href = dataUrl;
-    link.download = `QR_${siswa.nis}_${siswa.nama.replace(/\s+/g, '_')}.png`;
+    link.href = href;
+    link.download = `${cardMode === 'QR' ? 'QR' : 'BARCODE_PASKIB'}_${siswa.nis}_${siswa.nama.replace(/\s+/g, '_')}.png`;
     link.click();
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 no-print">
           <h3 className="font-display font-semibold text-slate-900">
-            Kartu Identitas QR Anggota
+            Kartu Identitas Anggota
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
           </button>
+        </div>
+
+        <div className="px-6 pt-4 no-print">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+            <button
+              type="button"
+              onClick={() => setCardMode('QR')}
+              className={`py-2 text-xs font-semibold rounded-lg transition-colors ${
+                cardMode === 'QR'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Kartu QR Code
+            </button>
+            <button
+              type="button"
+              onClick={() => setCardMode('BARCODE')}
+              className={`py-2 text-xs font-semibold rounded-lg transition-colors ${
+                cardMode === 'BARCODE'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Barcode Paskib (1D)
+            </button>
+          </div>
         </div>
 
         <div className="p-6">
@@ -101,11 +155,19 @@ export function QrCardModal({
             <div className="bg-[#0B1B36] text-white px-5 py-4">
               <p className="text-xs text-blue-200 font-medium">{schoolName}</p>
               <p className="font-display font-bold text-base mt-0.5">
-                KARTU ANGGOTA · {ekskulName}
+                {cardMode === 'BARCODE'
+                  ? `KARTU BARCODE PASKIB · ${ekskulName}`
+                  : `KARTU ANGGOTA · ${ekskulName}`}
               </p>
             </div>
             <div className="p-5 flex flex-col items-center text-center">
-              <QrImage token={siswa.qr_token} size={184} />
+              {cardMode === 'QR' ? (
+                <QrImage token={siswa.qr_token} size={184} />
+              ) : (
+                <div className="py-4 w-full flex justify-center">
+                  <BarcodeImage value={paskibCode} height={76} />
+                </div>
+              )}
               <h4 className="font-display font-bold text-lg text-slate-900 mt-4">
                 {siswa.nama}
               </h4>
@@ -114,7 +176,7 @@ export function QrCardModal({
                 <span className="font-semibold text-slate-900">{siswa.kelas}</span>
               </p>
               <p className="text-xs font-mono text-slate-500 mt-3 pt-3 border-t border-slate-100 w-full">
-                Token: {siswa.qr_token}
+                {cardMode === 'QR' ? `Token QR: ${siswa.qr_token}` : `Kode Barcode: ${paskibCode}`}
               </p>
             </div>
           </div>
@@ -124,15 +186,15 @@ export function QrCardModal({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            Unduh QR PNG
+            Unduh PNG
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800 whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800 whitespace-nowrap"
           >
             <Printer className="w-4 h-4" />
             Cetak Kartu

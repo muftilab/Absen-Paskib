@@ -2,7 +2,7 @@ export type UserRole = 'ADMIN' | 'PEMBINA' | 'SISWA';
 export type RecordStatus = 'AKTIF' | 'NONAKTIF';
 export type Gender = 'L' | 'P';
 export type AttendanceCode = 'H' | 'I' | 'S' | 'A' | 'T';
-export type AttendanceMethod = 'MANUAL' | 'QR';
+export type AttendanceMethod = 'MANUAL' | 'QR' | 'BARCODE';
 export type SessionStatus = 'DRAFT' | 'DIBUKA' | 'DITUTUP';
 
 export interface UserRecord {

@@ -319,91 +319,149 @@ export function SiswaPage({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th className="text-left font-semibold px-4 py-3">No</th>
-                  <th className="text-left font-semibold px-4 py-3">NIS</th>
-                  <th className="text-left font-semibold px-4 py-3">Nama Siswa</th>
-                  <th className="text-left font-semibold px-4 py-3">Kelas</th>
-                  <th className="text-left font-semibold px-4 py-3">L/P</th>
-                  <th className="text-left font-semibold px-4 py-3">Token QR</th>
-                  <th className="text-left font-semibold px-4 py-3">Status</th>
-                  <th className="text-right font-semibold px-4 py-3">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((s, idx) => (
-                  <tr key={s.siswa_id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums">
-                      {idx + 1}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-800 tabular-nums">
-                      {s.nis}
-                    </td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{s.nama}</td>
-                    <td className="px-4 py-3 text-slate-700">{s.kelas}</td>
-                    <td className="px-4 py-3 text-slate-600">{s.jenis_kelamin}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.qr_token}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`text-xs font-semibold ${
-                          s.status === 'AKTIF' ? 'text-emerald-700' : 'text-slate-500'
-                        }`}
-                      >
-                        {s.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
+          <>
+            {/* Mobile Card List */}
+            <div className="sm:hidden divide-y divide-slate-100">
+              {filtered.map((s) => (
+                <div key={s.siswa_id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-slate-900 truncate">{s.nama}</p>
+                      <p className="text-xs text-slate-500 font-mono mt-0.5">
+                        NIS {s.nis} · Kelas {s.kelas} ({s.jenis_kelamin})
+                      </p>
+                    </div>
+                    <span
+                      className={`text-xs font-semibold shrink-0 ${
+                        s.status === 'AKTIF' ? 'text-emerald-700' : 'text-slate-500'
+                      }`}
+                    >
+                      {s.status}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setQrModalSiswa(s)}
+                      className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold"
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      Kartu QR &amp; Barcode
+                    </button>
+                    {isAdmin && (
+                      <>
                         <button
                           type="button"
-                          onClick={() => setQrModalSiswa(s)}
-                          title="Lihat & Cetak Kartu QR"
-                          className="p-1.5 rounded-md text-blue-700 hover:bg-blue-50"
+                          onClick={() => openEditModal(s)}
+                          className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 text-slate-700"
+                          aria-label="Edit Siswa"
                         >
-                          <QrCode className="w-4 h-4" />
+                          <Edit2 className="w-4 h-4" />
                         </button>
-                        {isAdmin && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleRegenerateQr(s)}
-                              title="Buat Ulang Token QR"
-                              className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
-                            >
-                              <RefreshCw className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(s)}
-                              title="Edit Siswa"
-                              className="p-1.5 rounded-md text-slate-700 hover:bg-slate-100"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStatus(s)}
-                              title={s.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}
-                              className={`p-1.5 rounded-md ${
-                                s.status === 'AKTIF'
-                                  ? 'text-rose-600 hover:bg-rose-50'
-                                  : 'text-emerald-700 hover:bg-emerald-50'
-                              }`}
-                            >
-                              <Power className="w-4 h-4" />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(s)}
+                          className={`min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 ${
+                            s.status === 'AKTIF' ? 'text-rose-600' : 'text-emerald-700'
+                          }`}
+                          aria-label="Ubah Status"
+                        >
+                          <Power className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th className="text-left font-semibold px-4 py-3">No</th>
+                    <th className="text-left font-semibold px-4 py-3">NIS</th>
+                    <th className="text-left font-semibold px-4 py-3">Nama Siswa</th>
+                    <th className="text-left font-semibold px-4 py-3">Kelas</th>
+                    <th className="text-left font-semibold px-4 py-3">L/P</th>
+                    <th className="text-left font-semibold px-4 py-3">Token QR</th>
+                    <th className="text-left font-semibold px-4 py-3">Status</th>
+                    <th className="text-right font-semibold px-4 py-3">Aksi</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filtered.map((s, idx) => (
+                    <tr key={s.siswa_id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums">
+                        {idx + 1}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-800 tabular-nums">
+                        {s.nis}
+                      </td>
+                      <td className="px-4 py-3 font-medium text-slate-900">{s.nama}</td>
+                      <td className="px-4 py-3 text-slate-700">{s.kelas}</td>
+                      <td className="px-4 py-3 text-slate-600">{s.jenis_kelamin}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-600">{s.qr_token}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`text-xs font-semibold ${
+                            s.status === 'AKTIF' ? 'text-emerald-700' : 'text-slate-500'
+                          }`}
+                        >
+                          {s.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setQrModalSiswa(s)}
+                            title="Lihat & Cetak Kartu QR / Barcode Paskib"
+                            className="p-1.5 rounded-md text-blue-700 hover:bg-blue-50"
+                          >
+                            <QrCode className="w-4 h-4" />
+                          </button>
+                          {isAdmin && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleRegenerateQr(s)}
+                                title="Buat Ulang Token QR"
+                                className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+                              >
+                                <RefreshCw className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(s)}
+                                title="Edit Siswa"
+                                className="p-1.5 rounded-md text-slate-700 hover:bg-slate-100"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStatus(s)}
+                                title={s.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}
+                                className={`p-1.5 rounded-md ${
+                                  s.status === 'AKTIF'
+                                    ? 'text-rose-600 hover:bg-rose-50'
+                                    : 'text-emerald-700 hover:bg-emerald-50'
+                                }`}
+                              >
+                                <Power className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 

@@ -13,6 +13,7 @@ import { JadwalPage } from './pages/JadwalPage';
 import { SesiPage } from './pages/SesiPage';
 import { AbsensiManualPage } from './pages/AbsensiManualPage';
 import { AbsensiQrPage } from './pages/AbsensiQrPage';
+import { ScanBarcodePaskibPage } from './pages/ScanBarcodePaskibPage';
 import { RekapPage } from './pages/RekapPage';
 import { LaporanPage } from './pages/LaporanPage';
 import { PengaturanPage } from './pages/PengaturanPage';
@@ -120,6 +121,9 @@ export default function App() {
       case 'absensi-qr':
         if (user.role === 'SISWA') return <SiswaDashboard systemSettings={systemStatus.settings} />;
         return <AbsensiQrPage preselectedSessionId={selectedSessionId} />;
+      case 'scan-barcode-paskib':
+        if (user.role === 'SISWA') return <SiswaDashboard systemSettings={systemStatus.settings} />;
+        return <ScanBarcodePaskibPage preselectedSessionId={selectedSessionId} />;
       case 'rekap':
         return <RekapPage user={user} />;
       case 'laporan':

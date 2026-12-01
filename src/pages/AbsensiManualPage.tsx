@@ -286,118 +286,205 @@ export function AbsensiManualPage({
             Tidak ada siswa aktif yang sesuai pencarian.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th className="text-left font-semibold px-4 py-3">No</th>
-                  <th className="text-left font-semibold px-4 py-3">Nama Siswa</th>
-                  <th className="text-left font-semibold px-4 py-3">Kelas</th>
-                  <th className="text-left font-semibold px-4 py-3">Status Kehadiran</th>
-                  <th className="text-left font-semibold px-4 py-3">Keterangan</th>
-                  <th className="text-right font-semibold px-4 py-3">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredStudents.map((s, idx) => {
-                  const existing = existingMap.get(s.siswa_id);
-                  const draftStatus = draftStatuses[s.siswa_id] || '';
-                  const isSessionOpen = currentSession?.status === 'DIBUKA';
+          <>
+            {/* Smartphone Touch-Friendly Attendance Cards */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {filteredStudents.map((s, idx) => {
+                const existing = existingMap.get(s.siswa_id);
+                const draftStatus = draftStatuses[s.siswa_id] || '';
+                const isSessionOpen = currentSession?.status === 'DIBUKA';
 
-                  return (
-                    <tr key={s.siswa_id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums">
-                        {idx + 1}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">{s.nama}</p>
-                        <p className="font-mono text-xs text-slate-500">{s.nis}</p>
-                      </td>
-                      <td className="px-4 py-3 text-slate-700">{s.kelas}</td>
-                      <td className="px-4 py-3">
-                        {existing ? (
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`font-semibold text-xs ${
-                                STATUS_META[existing.status].textClass
-                              }`}
+                return (
+                  <div key={s.siswa_id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-slate-900">
+                          {idx + 1}. {s.nama}
+                        </p>
+                        <p className="font-mono text-xs text-slate-500 mt-0.5">
+                          {s.nis} · Kelas {s.kelas}
+                        </p>
+                      </div>
+                      {existing && (
+                        <button
+                          type="button"
+                          onClick={() => handleCorrectAttendance(existing)}
+                          className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 shrink-0"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          Koreksi
+                        </button>
+                      )}
+                    </div>
+
+                    {existing ? (
+                      <div className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-3 py-2 border border-slate-200">
+                        <span className={`font-semibold ${STATUS_META[existing.status].textClass}`}>
+                          {existing.status} — {STATUS_META[existing.status].label}
+                        </span>
+                        <span className="font-mono text-slate-500">{existing.metode}</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-5 gap-1.5">
+                          {STATUS_CODES.map((code) => {
+                            const selected = draftStatus === code;
+                            return (
+                              <button
+                                key={code}
+                                type="button"
+                                disabled={!isSessionOpen}
+                                onClick={() =>
+                                  setDraftStatuses((prev) => ({
+                                    ...prev,
+                                    [s.siswa_id]: selected ? '' : code,
+                                  }))
+                                }
+                                className={`min-h-[44px] rounded-lg text-xs font-bold border transition-colors ${
+                                  selected
+                                    ? `${STATUS_META[code].bgClass} ${STATUS_META[code].textClass}`
+                                    : 'bg-white border-slate-200 text-slate-700'
+                                } disabled:opacity-40`}
+                              >
+                                {code}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <input
+                          type="text"
+                          disabled={!isSessionOpen}
+                          value={draftNotes[s.siswa_id] || ''}
+                          onChange={(e) =>
+                            setDraftNotes((prev) => ({
+                              ...prev,
+                              [s.siswa_id]: e.target.value,
+                            }))
+                          }
+                          placeholder="Keterangan opsional..."
+                          className="w-full min-h-[40px] px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-50"
+                        />
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Attendance Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th className="text-left font-semibold px-4 py-3">No</th>
+                    <th className="text-left font-semibold px-4 py-3">Nama Siswa</th>
+                    <th className="text-left font-semibold px-4 py-3">Kelas</th>
+                    <th className="text-left font-semibold px-4 py-3">Status Kehadiran</th>
+                    <th className="text-left font-semibold px-4 py-3">Keterangan</th>
+                    <th className="text-right font-semibold px-4 py-3">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredStudents.map((s, idx) => {
+                    const existing = existingMap.get(s.siswa_id);
+                    const draftStatus = draftStatuses[s.siswa_id] || '';
+                    const isSessionOpen = currentSession?.status === 'DIBUKA';
+
+                    return (
+                      <tr key={s.siswa_id} className="hover:bg-slate-50/70">
+                        <td className="px-4 py-3 font-mono text-xs text-slate-500 tabular-nums">
+                          {idx + 1}
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-medium text-slate-900">{s.nama}</p>
+                          <p className="font-mono text-xs text-slate-500">{s.nis}</p>
+                        </td>
+                        <td className="px-4 py-3 text-slate-700">{s.kelas}</td>
+                        <td className="px-4 py-3">
+                          {existing ? (
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`font-semibold text-xs ${
+                                  STATUS_META[existing.status].textClass
+                                }`}
+                              >
+                                {existing.status} — {STATUS_META[existing.status].label}
+                              </span>
+                              <span className="text-xs font-mono text-slate-400">
+                                ({existing.metode})
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-1">
+                              {STATUS_CODES.map((code) => {
+                                const selected = draftStatus === code;
+                                return (
+                                  <button
+                                    key={code}
+                                    type="button"
+                                    disabled={!isSessionOpen}
+                                    onClick={() =>
+                                      setDraftStatuses((prev) => ({
+                                        ...prev,
+                                        [s.siswa_id]: selected ? '' : code,
+                                      }))
+                                    }
+                                    className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors ${
+                                      selected
+                                        ? `${STATUS_META[code].bgClass} ${STATUS_META[code].textClass}`
+                                        : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                                    } disabled:opacity-40`}
+                                    title={STATUS_META[code].label}
+                                  >
+                                    {code}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {existing ? (
+                            <span className="text-xs text-slate-600">
+                              {existing.keterangan || '-'}
+                            </span>
+                          ) : (
+                            <input
+                              type="text"
+                              disabled={!isSessionOpen}
+                              value={draftNotes[s.siswa_id] || ''}
+                              onChange={(e) =>
+                                setDraftNotes((prev) => ({
+                                  ...prev,
+                                  [s.siswa_id]: e.target.value,
+                                }))
+                              }
+                              placeholder="Catatan opsional..."
+                              className="w-full min-w-[160px] px-2.5 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-50"
+                            />
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {existing ? (
+                            <button
+                              type="button"
+                              onClick={() => handleCorrectAttendance(existing)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md text-blue-700 hover:bg-blue-50 whitespace-nowrap"
                             >
-                              {existing.status} — {STATUS_META[existing.status].label}
-                            </span>
-                            <span className="text-xs font-mono text-slate-400">
-                              ({existing.metode})
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center gap-1">
-                            {STATUS_CODES.map((code) => {
-                              const selected = draftStatus === code;
-                              return (
-                                <button
-                                  key={code}
-                                  type="button"
-                                  disabled={!isSessionOpen}
-                                  onClick={() =>
-                                    setDraftStatuses((prev) => ({
-                                      ...prev,
-                                      [s.siswa_id]: selected ? '' : code,
-                                    }))
-                                  }
-                                  className={`px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors ${
-                                    selected
-                                      ? `${STATUS_META[code].bgClass} ${STATUS_META[code].textClass}`
-                                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                                  } disabled:opacity-40`}
-                                  title={STATUS_META[code].label}
-                                >
-                                  {code}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {existing ? (
-                          <span className="text-xs text-slate-600">
-                            {existing.keterangan || '-'}
-                          </span>
-                        ) : (
-                          <input
-                            type="text"
-                            disabled={!isSessionOpen}
-                            value={draftNotes[s.siswa_id] || ''}
-                            onChange={(e) =>
-                              setDraftNotes((prev) => ({
-                                ...prev,
-                                [s.siswa_id]: e.target.value,
-                              }))
-                            }
-                            placeholder="Catatan opsional..."
-                            className="w-full min-w-[160px] px-2.5 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-50"
-                          />
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {existing ? (
-                          <button
-                            type="button"
-                            onClick={() => handleCorrectAttendance(existing)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md text-blue-700 hover:bg-blue-50 whitespace-nowrap"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            Koreksi
-                          </button>
-                        ) : (
-                          <span className="text-xs text-slate-400">Belum tercatat</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                              <Edit3 className="w-3.5 h-3.5" />
+                              Koreksi
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-400">Belum tercatat</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

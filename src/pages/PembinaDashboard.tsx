@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Play,
   QrCode,
+  ScanBarcode,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { formatIndonesianDate } from '../lib/formatters';
@@ -97,10 +98,18 @@ export function PembinaDashboard({
           <button
             type="button"
             onClick={() => onNavigate('absensi-qr')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap"
           >
             <QrCode className="w-4 h-4" />
             Scan QR Code
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('scan-barcode-paskib')}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white text-[#0B1B36] hover:bg-slate-100 text-sm font-semibold transition-colors whitespace-nowrap"
+          >
+            <ScanBarcode className="w-4 h-4 text-emerald-700" />
+            Scan Barcode Paskib
           </button>
         </div>
       </div>

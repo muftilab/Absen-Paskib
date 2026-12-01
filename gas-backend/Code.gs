@@ -125,6 +125,9 @@ function doPost(e) {
       case 'scanQrAttendance':
         result = scanQrAttendance(token, params.qr_token, params.sesi_id);
         break;
+      case 'scanBarcodePaskib':
+        result = scanBarcodePaskib(token, params.barcode, params.sesi_id, params.status);
+        break;
       case 'getAttendanceBySession':
         result = getAttendanceBySession(token, params.sesi_id);
         break;

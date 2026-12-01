@@ -1295,6 +1295,108 @@ export function createApiRouter(): express.Router {
     }
   });
 
+  router.post('/absensi/scan-barcode', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
+    const rawCode = sanitizeText(req.body?.barcode || req.body?.code, 80);
+    const sesi_id = sanitizeText(req.body?.sesi_id, 40);
+    const requestedStatus = String(req.body?.status || 'H').toUpperCase();
+    const attendanceStatus: AttendanceCode = requestedStatus === 'T' ? 'T' : 'H';
+
+    if (!rawCode || !sesi_id) {
+      res.status(400).json({ error: 'Kode barcode anggota dan sesi absensi wajib diisi.' });
+      return;
+    }
+
+    const normalized = rawCode.trim();
+    const upper = normalized.toUpperCase();
+    const extractedNis = upper.startsWith('PASKIB-') ? normalized.slice(7).trim() : normalized;
+
+    try {
+      const recorded = await withLock(() => {
+        const db = readDb();
+        const sesi = db.SESI_ABSENSI.find((s) => s.sesi_id === sesi_id);
+        if (!sesi) throw new Error('SESSION_NOT_FOUND');
+        if (sesi.status !== 'DIBUKA') throw new Error('SESSION_CLOSED');
+
+        const student = db.SISWA.find(
+          (s) =>
+            s.qr_token.toUpperCase() === upper ||
+            s.nis.toUpperCase() === upper ||
+            s.nis.toUpperCase() === extractedNis.toUpperCase()
+        );
+        if (!student) throw new Error('INVALID_BARCODE');
+        if (student.status !== 'AKTIF') throw new Error(`STUDENT_INACTIVE:${student.nama}`);
+
+        const already = db.ABSENSI.find(
+          (a) => a.sesi_id === sesi_id && a.siswa_id === student.siswa_id
+        );
+        if (already) {
+          throw new Error(`DUPLICATE_ATTENDANCE:${student.nama} (${student.kelas})`);
+        }
+
+        const waktu = getJakartaTime();
+        const now = getJakartaDateTime();
+        const rec: AbsensiRecord = {
+          absensi_id: generateUniqueId('ABS'),
+          sesi_id,
+          siswa_id: student.siswa_id,
+          tanggal: sesi.tanggal,
+          waktu,
+          status: attendanceStatus,
+          metode: 'BARCODE',
+          keterangan:
+            attendanceStatus === 'T'
+              ? 'Scan Barcode Paskib (Terlambat)'
+              : 'Scan Barcode Anggota Paskib',
+          dicatat_oleh: req.authUser!.user_id,
+          updated_at: now,
+        };
+        db.ABSENSI.push(rec);
+
+        appendAuditLog(db, {
+          user_id: req.authUser!.user_id,
+          aktivitas: 'SCAN_BARCODE_PASKIB',
+          tabel: 'ABSENSI',
+          record_id: rec.absensi_id,
+          keterangan: `Scan Barcode Paskib (${attendanceStatus}): ${student.nama} (${student.kelas})`,
+        });
+        writeDb(db);
+
+        return {
+          ...rec,
+          siswa_nama: student.nama,
+          siswa_kelas: student.kelas,
+          siswa_nis: student.nis,
+        };
+      });
+      res.json(recorded);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg === 'SESSION_NOT_FOUND') {
+        res.status(404).json({ error: 'Sesi absensi tidak ditemukan.' });
+        return;
+      }
+      if (msg === 'SESSION_CLOSED') {
+        res.status(400).json({ error: 'Pemindaian ditolak: Sesi sudah ditutup atau belum dibuka.' });
+        return;
+      }
+      if (msg === 'INVALID_BARCODE') {
+        res.status(404).json({ error: 'Barcode anggota Paskib tidak dikenali atau belum terdaftar.' });
+        return;
+      }
+      if (msg.startsWith('STUDENT_INACTIVE:')) {
+        res.status(403).json({ error: `Anggota ${msg.split(':')[1]} berstatus NONAKTIF.` });
+        return;
+      }
+      if (msg.startsWith('DUPLICATE_ATTENDANCE:')) {
+        res.status(409).json({
+          error: `Anggota ${msg.split(':')[1]} sudah tercatat pada sesi ini.`,
+        });
+        return;
+      }
+      res.status(500).json({ error: 'Gagal memproses barcode anggota Paskib.' });
+    }
+  });
+
   router.put('/absensi/:id', requireAuth(['ADMIN', 'PEMBINA']), async (req: AuthenticatedRequest, res) => {
     const id = sanitizeText(req.params.id, 40);
     const status = String(req.body?.status || '').toUpperCase() as AttendanceCode;
